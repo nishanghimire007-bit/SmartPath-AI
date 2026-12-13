@@ -127,18 +127,21 @@ async function openSqlite(database) {
   return sqliteQueries(db);
 }
 
-export async function createApp({ database, advisor = createGeminiAdvisor() } = {}) {
+export async function createApp({ database, advisor = createGeminiAdvisor(), hosted = false } = {}) {
   const db = database === undefined ? await mariaQueries() : await openSqlite(database);
-  const accounts = localAccounts(db);
+  const accounts = localAccounts(db, hosted);
 
   const handler = async (req, res) => {
     res.setHeader("X-Content-Type-Options", "nosniff");
     try {
-      if (!/^(?:127\.0\.0\.1|localhost)(?::\d+)?$/i.test(req.headers.host || "")) {
+      if (!hosted && !/^(?:127\.0\.0\.1|localhost)(?::\d+)?$/i.test(req.headers.host || "")) {
         return respond(res, 403, { error: "Open SmartPath through localhost or 127.0.0.1." });
       }
       const path = new URL(req.url, "http://localhost").pathname;
       const owner = path.startsWith("/api/") ? await accounts.owner(req) : "";
+      if (hosted && !owner && /^(?:\/api\/records(?:\/|$)|\/api\/chat$|\/api\/marksheet\/)/.test(path)) {
+        return respond(res, 401, { error: "Sign in to use this feature." });
+      }
       if (req.method === "GET" && path === "/api/session") return respond(res, 200, { identifier: owner || null });
       if (req.method === "POST" && (path === "/api/login" || path === "/api/register")) {
         const account = await accounts.signIn(await readJson(req), path === "/api/register", res);
@@ -271,7 +274,9 @@ if (globalThis.process?.argv[1] && import.meta.url === pathToFileURL(resolve(pro
   } catch (error) {
     if (error.code !== "ENOENT") throw error;
   }
-  const { server } = await createApp();
+  const hosted = process.env.PUBLIC_HOSTING === "true";
+  const { server } = await createApp({ hosted });
   const port = Number(process.env.PORT || 3000);
-  server.listen(port, "127.0.0.1", () => console.log("SmartPath AI running at http://127.0.0.1:" + port));
+  const host = hosted ? "0.0.0.0" : "127.0.0.1";
+  server.listen(port, host, () => console.log("SmartPath AI listening on " + host + ":" + port));
 }

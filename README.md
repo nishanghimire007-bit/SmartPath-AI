@@ -22,6 +22,26 @@ The `smartpath_ai` database stores local accounts, sessions, and dashboard resul
 3. Set `DB_PASSWORD` in the app's environment or create `data/mariadb.json` with the keys `host`, `port`, `database`, `user`, and `password`. Environment variables `DB_HOST`, `DB_PORT`, `DB_NAME`, and `DB_USER` can override the local settings.
 4. If you are moving from an older SmartPath installation, stop that app and run `npm run db:migrate` to import the legacy SQLite file at `data/smartpath.sqlite`. Identical entries are skipped on repeat runs, and conflicting entries abort the transaction.
 
+## Deploy to Railway
+
+1. Create a Railway project and connect this GitHub repository as the app service.
+2. Add a MySQL service named `MySQL` to the same project. Use the database private hostname for the app connection.
+3. Add these variables to the **app service**.
+
+   | Variable | Value |
+   | --- | --- |
+   | `PUBLIC_HOSTING` | `true` |
+   | `DB_HOST` | `${{MySQL.MYSQLHOST}}` |
+   | `DB_PORT` | `${{MySQL.MYSQLPORT}}` |
+   | `DB_NAME` | `${{MySQL.MYSQLDATABASE}}` |
+   | `DB_USER` | `${{MySQL.MYSQLUSER}}` |
+   | `DB_PASSWORD` | `${{MySQL.MYSQLPASSWORD}}` |
+   | `GEMINI_API_KEY` | Your Gemini key, stored in Railway Variables |
+
+4. Deploy the app. The start command creates the tables in the hosted database. In the app service's **Networking** settings, generate a domain after the health check passes.
+
+The hosted app uses a fresh database. Sign in to save or access results, use the Chat Advisor, or extract marks from an image.
+
 ## Find the code for a page
 
 Each HTML file defines the page layout. Its behavior lives in `assets/pages/`. Start with `login.js` for sign-in, `marksheet.js` for imports and score analysis, or `planner.js` for the study timetable.

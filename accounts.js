@@ -5,7 +5,8 @@ const derive = promisify(scrypt);
 const digest = value => createHash("sha256").update(value).digest("hex");
 const cookieName = "smartpath_session";
 
-export function localAccounts(db) {
+export function localAccounts(db, secureCookies = false) {
+  const cookieFlags = "; HttpOnly; SameSite=Strict; Path=/" + (secureCookies ? "; Secure" : "");
   const tokenFrom = req => (req.headers.cookie || "").match(/(?:^|;\s*)smartpath_session=([a-f0-9]{64})(?:;|$)/)?.[1];
   const error = (message, status) => Object.assign(new Error(message), { status });
 
@@ -37,14 +38,14 @@ export function localAccounts(db) {
       const token = randomBytes(32).toString("hex");
       const lifetime = body.remember === true ? 30 * 86_400 : 86_400;
       await db.run("INSERT INTO sessions (token, identifier, expires) VALUES (?, ?, ?)", digest(token), identifier, Date.now() + lifetime * 1000);
-      res.setHeader("Set-Cookie", cookieName + "=" + token + "; HttpOnly; SameSite=Strict; Path=/" +
+      res.setHeader("Set-Cookie", cookieName + "=" + token + cookieFlags +
         (body.remember === true ? "; Max-Age=" + lifetime : ""));
       return { identifier };
     },
     async signOut(req, res) {
       const token = tokenFrom(req);
       if (token) await db.run("DELETE FROM sessions WHERE token = ?", digest(token));
-      res.setHeader("Set-Cookie", cookieName + "=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0");
+      res.setHeader("Set-Cookie", cookieName + "=" + cookieFlags + "; Max-Age=0");
     }
   };
 }
