@@ -42,6 +42,14 @@ The `smartpath_ai` database stores local accounts, sessions, and dashboard resul
 
 The hosted app uses a fresh database. Sign in to save or access results, use the Chat Advisor, or extract marks from an image.
 
+## Deploy to Render
+
+1. Create a Render **Web Service** from this GitHub repository on branch `main`. Use `npm ci` as the build command and `node init-database.js && npm start` as the start command. Set the health check path to `/api/health`.
+2. Create a hosted MySQL-compatible database, such as TiDB Cloud Starter. In Render's Environment settings, enter its connection details as `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, and `DB_PASSWORD`. Set `DB_SSL=true` for TiDB Cloud Starter and `PUBLIC_HOSTING=true`.
+3. Add `GEMINI_API_KEY` in Render's Environment settings if you want AI chat and image marksheet import. Deploy and open the service's `onrender.com` link after the health check passes.
+
+The start command creates tables in the configured database. Existing accounts and saved results require a separate data migration.
+
 ## Find the code for a page
 
 Each HTML file defines the page layout. Its behavior lives in `assets/pages/`. Start with `login.js` for sign-in, `marksheet.js` for imports and score analysis, or `planner.js` for the study timetable.

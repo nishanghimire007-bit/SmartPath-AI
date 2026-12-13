@@ -13,6 +13,7 @@ export async function mariaConfig() {
     database: process.env.DB_NAME || local.database || "smartpath_ai",
     user: process.env.DB_USER || local.user || "smartpath_app",
     password: process.env.DB_PASSWORD ?? local.password ?? "",
+    ...(process.env.DB_SSL === "true" ? { ssl: { rejectUnauthorized: true, verifyIdentity: true } } : {}),
     connectTimeout: 5000
   };
 }
