@@ -17,7 +17,7 @@ function isGitHubPages() {
 
 async function api(route, method = "GET", body, signal) {
   if (isGitHubPages()) {
-    throw new Error("This tool needs the SmartPath server. Follow the setup link above to run the full app.");
+    throw new Error("Use the Open live app link above to access this tool.");
   }
   const image = body instanceof Blob;
   let response;
