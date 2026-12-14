@@ -11,7 +11,14 @@ function element(tag, text, className) {
   return result;
 }
 
+function isGitHubPages() {
+  return location.hostname.endsWith(".github.io");
+}
+
 async function api(route, method = "GET", body, signal) {
+  if (isGitHubPages()) {
+    throw new Error("This tool needs the SmartPath server. Follow the setup link above to run the full app.");
+  }
   const image = body instanceof Blob;
   let response;
   try {
@@ -126,4 +133,4 @@ function getSession() {
   return sessionRequest;
 }
 
-export { node, element, api, convert, button, link, field, status, say, action, anchor, plannerLink, dialog, saveControl, getSession };
+export { node, element, api, convert, button, link, field, status, say, action, anchor, plannerLink, dialog, saveControl, getSession, isGitHubPages };

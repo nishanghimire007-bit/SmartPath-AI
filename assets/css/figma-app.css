@@ -174,6 +174,18 @@ dialog p{padding-block:10px;line-height:1.5}dialog::backdrop{background:#0a203c6
 }
 .feature-link{color:#08786c;background:transparent;font-weight:700;padding:0;white-space:normal}
 .feature-link:hover{text-decoration:underline}
+.preview-notice {
+  width: calc(100% - 32px);
+  max-width: 1184px;
+  margin: 16px auto;
+  padding: 12px 16px;
+  border: 1px solid #9abfb5;
+  border-radius: 8px;
+  background: #eff8f5;
+  color: #173c36;
+  font-size: 14px;
+  line-height: 1.5;
+}
 .header-logout {
   flex-shrink: 0;
   padding: 8px 12px;

@@ -1,4 +1,4 @@
-import { api, convert, button, action, dialog, getSession } from "./app-shared.js";
+import { api, convert, button, action, dialog, getSession, element, anchor, isGitHubPages } from "./app-shared.js";
 
 const routes = {
   home: "index.html", dashboard: "dashboard.html", "ai career guidance": "career_ai.html",
@@ -45,6 +45,11 @@ export function setupLayout(screen) {
   if (main) {
     main.id = "main-content";
     main.setAttribute("role", "main");
+    if (isGitHubPages()) {
+      const notice = element("aside", "You’re viewing the GitHub Pages preview. Login, saved results, and AI tools need the running SmartPath server. ", "preview-notice");
+      notice.append(anchor("Set up the full app", "https://github.com/nishanghimire007-bit/SmartPath-AI#run-locally", "feature-link"));
+      main.prepend(notice);
+    }
   }
   const footerCopy = {
     "about us": "SmartPath AI is a local academic planning and career exploration workspace.",
