@@ -22,10 +22,13 @@ async function api(route, method = "GET", body, signal) {
     });
   } catch (error) {
     if (error.name === "AbortError") throw error;
-    throw new Error("Could not reach the SmartPath local server.");
+    throw new Error("Could not reach the SmartPath server. If you’re running SmartPath locally, start it and refresh this page.");
   }
   const result = await response.json().catch(() => null);
-  if (!response.ok || !result) throw new Error(result?.error || "The local server could not complete this request.");
+  if (!result && (response.status === 404 || response.status === 405 || response.ok)) {
+    throw new Error("This page could not find the SmartPath API. Open SmartPath through its running server to use this feature.");
+  }
+  if (!response.ok || !result) throw new Error(result?.error || "The SmartPath server could not complete this request.");
   return result;
 }
 
