@@ -47,7 +47,14 @@ export function setupLayout(screen) {
     main.setAttribute("role", "main");
     if (isGitHubPages()) {
       const notice = element("aside", "You’re viewing the GitHub Pages preview. Login, saved results, and AI tools need the running SmartPath server. ", "preview-notice");
-      notice.append(anchor("Set up the full app", "https://github.com/nishanghimire007-bit/SmartPath-AI#run-locally", "feature-link"));
+      const page = location.pathname.split("/").pop();
+      const localUrl = new URL("http://127.0.0.1:3000/");
+      if (page.endsWith(".html")) localUrl.pathname = "/" + page;
+      notice.append(
+        anchor("Open local app", localUrl.href, "feature-link"),
+        " · ",
+        anchor("Server setup", "https://github.com/nishanghimire007-bit/SmartPath-AI#run-locally", "feature-link")
+      );
       main.prepend(notice);
     }
   }
