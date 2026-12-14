@@ -44,9 +44,10 @@ The hosted app uses a fresh database. Sign in to save or access results, use the
 
 ## Deploy to Render
 
-1. Create a Render **Web Service** from this GitHub repository on branch `main`. Use `npm ci` as the build command and `node init-database.js && npm start` as the start command. Set the health check path to `/api/health`.
-2. Create a hosted MySQL-compatible database, such as TiDB Cloud Starter. In Render's Environment settings, enter its connection details as `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, and `DB_PASSWORD`. Set `DB_SSL=true` for TiDB Cloud Starter and `PUBLIC_HOSTING=true`.
-3. Add `GEMINI_API_KEY` in Render's Environment settings if you want AI chat and image marksheet import. Deploy and open the service's `onrender.com` link after the health check passes.
+1. Create a hosted MySQL-compatible database, such as TiDB Cloud Starter, and create or select the database for SmartPath.
+2. On Render, choose **New → Blueprint** and connect this GitHub repository on branch `main`. The `render.yaml` file supplies the build, start, and health check settings.
+3. Enter the hosted database connection details as `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, and `DB_PASSWORD`. Add `GEMINI_API_KEY` for AI chat and image marksheet import. Use Render's environment form for these values.
+4. Deploy and open the service's `onrender.com` link after the health check passes.
 
 The start command creates tables in the configured database. Existing accounts and saved results require a separate data migration.
 

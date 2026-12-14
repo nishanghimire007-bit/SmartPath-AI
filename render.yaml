@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: smartpath-ai
+    runtime: node
+    plan: free
+    buildCommand: npm ci
+    startCommand: node init-database.js && npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: PUBLIC_HOSTING
+        value: "true"
+      - key: DB_SSL
+        value: "true"
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        sync: false
+      - key: DB_NAME
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
